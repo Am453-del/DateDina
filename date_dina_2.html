@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Une question pour toi 🌅</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500&display=swap');
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    min-height: 100vh;
+    font-family: 'Inter', sans-serif;
+    background: linear-gradient(135deg, #1a0a2e 0%, #2d1b4e 30%, #4a1942 60%, #7a2d3a 80%, #c45e2e 100%);
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden; position: relative;
+  }
+
+  .stars { position:fixed; inset:0; pointer-events:none; z-index:0; }
+  .star {
+    position:absolute; background:white; border-radius:50%;
+    animation: twinkle var(--d,3s) ease-in-out infinite var(--delay,0s);
+  }
+  @keyframes twinkle {
+    0%,100%{opacity:.2;transform:scale(1)} 50%{opacity:1;transform:scale(1.3)}
+  }
+
+  .sun {
+    position:fixed; bottom:-40px; left:50%; transform:translateX(-50%);
+    width:160px; height:160px;
+    background:radial-gradient(circle,#ffdd88 0%,#ff9933 50%,#cc4400 100%);
+    border-radius:50%;
+    box-shadow:0 0 60px 30px rgba(255,150,50,.4),0 0 120px 60px rgba(255,100,30,.2);
+    z-index:0; animation:sunPulse 4s ease-in-out infinite;
+  }
+  @keyframes sunPulse {
+    0%,100%{box-shadow:0 0 60px 30px rgba(255,150,50,.4),0 0 120px 60px rgba(255,100,30,.2)}
+    50%{box-shadow:0 0 80px 40px rgba(255,150,50,.5),0 0 150px 80px rgba(255,100,30,.25)}
+  }
+
+  .horizon {
+    position:fixed; bottom:0; left:0; right:0; height:200px;
+    background:linear-gradient(to top,rgba(255,120,30,.5) 0%,rgba(200,60,20,.2) 60%,transparent 100%);
+    z-index:0;
+  }
+
+  .mountain { position:fixed; bottom:60px; left:50%; transform:translateX(-50%); width:700px; z-index:1; pointer-events:none; }
+  .mountain svg { width:100%; }
+
+  .card {
+    position:relative; z-index:10;
+    background:rgba(255,255,255,.07);
+    backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px);
+    border:1px solid rgba(255,255,255,.15);
+    border-radius:28px; padding:52px 48px;
+    max-width:520px; width:90%;
+    text-align:center;
+    box-shadow:0 32px 80px rgba(0,0,0,.4);
+  }
+
+  .emoji-top { font-size:3rem; margin-bottom:20px; display:block; animation:floatEmoji 3s ease-in-out infinite; }
+  @keyframes floatEmoji { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+
+  .greeting { font-family:'Playfair Display',serif; font-style:italic; font-size:1rem; color:rgba(255,220,150,.8); letter-spacing:.08em; margin-bottom:10px; text-transform:uppercase; }
+  h1 { font-family:'Playfair Display',serif; font-size:2rem; font-weight:600; color:#fff; line-height:1.3; margin-bottom:14px; }
+  .subtitle { font-size:.9rem; color:rgba(255,210,150,.7); line-height:1.6; margin-bottom:40px; font-weight:300; }
+
+  /* Les deux boutons identiques côte à côte */
+  .buttons-row {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+  }
+
+  .btn-choice {
+    background: rgba(255,255,255,.1);
+    color: white;
+    border: 1px solid rgba(255,255,255,.25);
+    padding: 14px 32px;
+    border-radius: 50px;
+    font-size: 1.1rem;
+    font-family: 'Inter', sans-serif;
+    cursor: pointer;
+    font-weight: 400;
+    letter-spacing: .03em;
+    transition: background .2s, transform .2s, box-shadow .2s;
+    backdrop-filter: blur(6px);
+  }
+  .btn-choice:hover {
+    background: rgba(255,255,255,.18);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0,0,0,.25);
+  }
+
+  /* Bouton Non fixe sur tout l'écran (caché au départ) */
+  .btn-no-floating {
+    background: rgba(255,255,255,.1);
+    color: white;
+    border: 1px solid rgba(255,255,255,.25);
+    padding: 14px 32px;
+    border-radius: 50px;
+    font-size: 1.1rem;
+    font-family: 'Inter', sans-serif;
+    cursor: pointer;
+    font-weight: 400;
+    letter-spacing: .03em;
+    backdrop-filter: blur(6px);
+    position: fixed;
+    z-index: 999;
+    display: none;
+    white-space: nowrap;
+  }
+
+  .screen { display:none; }
+  .screen.active { display:block; animation:fadeInUp .6s ease; }
+  @keyframes fadeInUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+  .screen1.active { display:flex; flex-direction:column; align-items:center; }
+
+  .yay-text { font-family:'Playfair Display',serif; font-size:1.7rem; color:#fff; margin-bottom:8px; }
+  .yay-sub { font-size:.88rem; color:rgba(255,210,150,.75); margin-bottom:30px; }
+
+  .calendar-wrap { background:rgba(255,255,255,.06); border-radius:18px; padding:20px; border:1px solid rgba(255,255,255,.1); margin-bottom:16px; }
+  .cal-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; }
+  .cal-month { font-family:'Playfair Display',serif; font-size:1.1rem; color:#fff; font-weight:600; }
+  .cal-nav { background:rgba(255,255,255,.1); border:none; color:white; width:32px; height:32px; border-radius:50%; cursor:pointer; font-size:1rem; display:flex; align-items:center; justify-content:center; transition:background .2s; }
+  .cal-nav:hover { background:rgba(255,100,50,.4); }
+  .cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; }
+  .cal-day-name { font-size:.7rem; color:rgba(255,200,100,.6); text-align:center; padding:4px 0; text-transform:uppercase; letter-spacing:.05em; }
+  .cal-day { aspect-ratio:1; display:flex; align-items:center; justify-content:center; border-radius:50%; font-size:.85rem; color:rgba(255,255,255,.85); cursor:pointer; transition:background .2s,color .2s; border:2px solid transparent; }
+  .cal-day:hover:not(.empty):not(.past) { background:rgba(255,100,50,.3); }
+  .cal-day.past { color:rgba(255,255,255,.2); cursor:default; }
+  .cal-day.selected { background:linear-gradient(135deg,#ff7043,#e64a19); color:white; border-color:rgba(255,150,80,.5); box-shadow:0 4px 14px rgba(255,100,50,.4); }
+  .cal-day.empty { cursor:default; }
+  .cal-day.today { border-color:rgba(255,200,100,.4); color:#ffd580; }
+
+  .confirm-btn {
+    background:linear-gradient(135deg,#ff7043,#e64a19); color:white; border:none;
+    padding:15px 48px; border-radius:50px; font-size:1rem; font-weight:500;
+    font-family:'Inter',sans-serif; cursor:pointer;
+    box-shadow:0 8px 24px rgba(255,100,50,.4);
+    transition:transform .2s,box-shadow .2s; width:100%;
+  }
+  .confirm-btn:hover:not(:disabled) { transform:translateY(-2px); box-shadow:0 12px 32px rgba(255,100,50,.5); }
+  .confirm-btn:disabled { opacity:.4; cursor:default; }
+
+  .sending-text { font-size:.85rem; color:rgba(255,200,120,.7); margin-top:14px; min-height:20px; }
+  .selected-label { color:rgba(255,200,100,.8); font-size:.85rem; margin-bottom:14px; min-height:20px; }
+
+  .screen3-emoji { font-size:3.5rem; margin-bottom:16px; display:block; }
+  .screen3-title { font-family:'Playfair Display',serif; font-size:1.8rem; color:#fff; margin-bottom:10px; }
+  .screen3-sub { font-size:.9rem; color:rgba(255,210,150,.75); line-height:1.7; }
+
+  @media(max-width:480px){ .card{padding:36px 24px} h1{font-size:1.6rem} .mountain{width:100vw} }
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+<div class="sun"></div>
+<div class="horizon"></div>
+<div class="mountain">
+  <svg viewBox="0 0 700 160" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMax meet">
+    <polygon points="0,160 80,60 150,100 230,30 320,90 400,10 480,80 570,40 650,90 700,70 700,160" fill="#0d0520" opacity="0.85"/>
+  </svg>
+</div>
+
+<!-- Bouton Non flottant (se déplace sur tout l'écran) -->
+<button class="btn-no-floating" id="btn-no-floating">Non 💔</button>
+
+<div class="card">
+
+  <!-- SCREEN 1 -->
+  <div class="screen screen1 active" id="screen1">
+    <span class="emoji-top">🌅</span>
+    <p class="greeting">Pour toi, Dina</p>
+    <p style="font-size:.85rem;color:rgba(255,200,120,.75);margin-bottom:14px;font-weight:300;">🎂 Joyeux anniversaire en retard !</p>
+    <h1>Veux-tu venir avec moi voir le coucher du soleil au Salève ?</h1>
+    <p class="subtitle">Une soirée, le panorama, et toi. 🏔️✨</p>
+    <div class="buttons-row">
+      <button class="btn-choice" onclick="showScreen2()">Oui 🤍</button>
+      <button class="btn-choice" id="btn-no-fake">Non 💔</button>
+    </div>
+  </div>
+
+  <!-- SCREEN 2 -->
+  <div class="screen" id="screen2">
+    <p class="yay-text">🎉 Trop bien !</p>
+    <p class="yay-sub">Choisis la date qui te convient 👇</p>
+    <div class="calendar-wrap">
+      <div class="cal-header">
+        <button class="cal-nav" onclick="changeMonth(-1)">‹</button>
+        <span class="cal-month" id="cal-month-label"></span>
+        <button class="cal-nav" onclick="changeMonth(1)">›</button>
+      </div>
+      <div class="cal-grid" id="cal-grid"></div>
+    </div>
+    <p class="selected-label" id="selected-label"></p>
+    <button class="confirm-btn" id="confirm-btn" disabled onclick="confirmDate()">Confirmer cette date 🌅</button>
+    <p class="sending-text" id="sending-text"></p>
+  </div>
+
+  <!-- SCREEN 3 -->
+  <div class="screen" id="screen3">
+    <span class="screen3-emoji">💫</span>
+    <p class="screen3-title">C'est noté, Dina !</p>
+    <p class="screen3-sub">AM a été prévenu de ta réponse.<br>On se retrouve bientôt au sommet 🏔️🌇</p>
+  </div>
+
+</div>
+
+<script>
+// ── Étoiles ──
+const starsEl = document.getElementById('stars');
+for(let i=0;i<80;i++){
+  const s=document.createElement('div'); s.className='star';
+  const sz=Math.random()*2.5+0.5;
+  s.style.cssText=`width:${sz}px;height:${sz}px;top:${Math.random()*70}%;left:${Math.random()*100}%;--d:${(Math.random()*3+2).toFixed(1)}s;--delay:-${(Math.random()*4).toFixed(1)}s`;
+  starsEl.appendChild(s);
+}
+
+// ── Logique bouton Non ──
+const btnNoFake     = document.getElementById('btn-no-fake');
+const btnNoFloating = document.getElementById('btn-no-floating');
+let floatingActive  = false;
+
+function moveFloating() {
+  const bw = btnNoFloating.offsetWidth  + 20;
+  const bh = btnNoFloating.offsetHeight + 20;
+  const x  = Math.random() * (window.innerWidth  - bw) + 10;
+  const y  = Math.random() * (window.innerHeight - bh) + 10;
+  btnNoFloating.style.left = x + 'px';
+  btnNoFloating.style.top  = y + 'px';
+}
+
+// Au premier contact avec le faux bouton → on active le vrai flottant
+function activateFloating(e) {
+  e.preventDefault();
+  if (floatingActive) return;
+  floatingActive = true;
+
+  // Cache le faux bouton dans la card
+  btnNoFake.style.visibility = 'hidden';
+
+  // Affiche le vrai bouton flottant à la position du faux
+  const rect = btnNoFake.getBoundingClientRect();
+  btnNoFloating.style.left    = rect.left + 'px';
+  btnNoFloating.style.top     = rect.top  + 'px';
+  btnNoFloating.style.display = 'block';
+
+  // Déplace immédiatement
+  setTimeout(moveFloating, 50);
+}
+
+btnNoFake.addEventListener('mouseenter', activateFloating);
+btnNoFake.addEventListener('touchstart', activateFloating, { passive: false });
+
+// Le bouton flottant se déplace à chaque survol / toucher
+btnNoFloating.addEventListener('mouseenter', moveFloating);
+btnNoFloating.addEventListener('touchstart', function(e){ e.preventDefault(); moveFloating(); }, { passive: false });
+
+// ── Screens ──
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function showScreen2(){
+  btnNoFloating.style.display = 'none';
+  showScreen('screen2');
+  renderCalendar();
+}
+
+// ── Calendrier ──
+const now = new Date();
+let viewYear = now.getFullYear();
+let viewMonth = now.getMonth();
+let selectedDate = null;
+const monthNames = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+const dayNames = ['Lu','Ma','Me','Je','Ve','Sa','Di'];
+
+function renderCalendar(){
+  document.getElementById('cal-month-label').textContent = monthNames[viewMonth]+' '+viewYear;
+  const grid = document.getElementById('cal-grid');
+  grid.innerHTML = '';
+  dayNames.forEach(d=>{ const el=document.createElement('div'); el.className='cal-day-name'; el.textContent=d; grid.appendChild(el); });
+  const firstDay = new Date(viewYear,viewMonth,1).getDay();
+  const offset = (firstDay===0)?6:firstDay-1;
+  const daysInMonth = new Date(viewYear,viewMonth+1,0).getDate();
+  const today = new Date(); today.setHours(0,0,0,0);
+  for(let i=0;i<offset;i++){ const el=document.createElement('div'); el.className='cal-day empty'; grid.appendChild(el); }
+  for(let d=1;d<=daysInMonth;d++){
+    const el=document.createElement('div'); el.className='cal-day'; el.textContent=d;
+    const thisDate=new Date(viewYear,viewMonth,d);
+    if(thisDate<today){ el.classList.add('past'); }
+    else {
+      if(thisDate.getTime()===today.getTime()) el.classList.add('today');
+      if(selectedDate&&thisDate.getTime()===selectedDate.getTime()) el.classList.add('selected');
+      el.addEventListener('click',()=>selectDay(d));
+    }
+    grid.appendChild(el);
+  }
+}
+
+function selectDay(d){
+  selectedDate=new Date(viewYear,viewMonth,d);
+  const label=selectedDate.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  document.getElementById('selected-label').textContent='📅 '+label.charAt(0).toUpperCase()+label.slice(1);
+  document.getElementById('confirm-btn').disabled=false;
+  renderCalendar();
+}
+
+function changeMonth(dir){
+  viewMonth+=dir;
+  if(viewMonth>11){viewMonth=0;viewYear++;}
+  if(viewMonth<0){viewMonth=11;viewYear--;}
+  renderCalendar();
+}
+
+// ── Envoi Formspree ──
+async function confirmDate(){
+  const btn=document.getElementById('confirm-btn');
+  btn.disabled=true;
+  const sendingText=document.getElementById('sending-text');
+  sendingText.textContent='📨 Envoi en cours…';
+  const dateStr=selectedDate.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const dateFormatted=dateStr.charAt(0).toUpperCase()+dateStr.slice(1);
+  try {
+    const res = await fetch('https://formspree.io/f/xnjywgje', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({
+        _subject: '💌 Dina a accepté ! Date confirmée pour le Salève 🌅',
+        message: `Salut AM ! 🎉\n\nDina a accepté ton invitation !\n\nElle a choisi le : ${dateFormatted}\n\nRendez-vous au sommet du Salève pour un coucher de soleil inoubliable 🏔️🌇`
+      })
+    });
+    const data = await res.json();
+    if(data.ok){ showScreen('screen3'); }
+    else { throw new Error(); }
+  } catch(err){
+    sendingText.textContent='⚠️ Problème d\'envoi, réessaie !';
+    btn.disabled=false;
+  }
+}
+</script>
+</body>
+</html>
